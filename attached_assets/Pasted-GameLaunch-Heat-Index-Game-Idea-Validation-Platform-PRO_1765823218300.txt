@@ -1,0 +1,188 @@
+GameLaunch Heat Index — Game Idea Validation Platform
+PROJECT CONTEXT
+We are building GameLaunch Heat Index, an AI-powered game idea validation platform for indie developers, studios, and producers.
+The product helps teams quickly assess whether a game concept:
+Solves a real player problem
+Has meaningful market pull
+Is viable to build and launch on modern platforms (especially TV)
+The platform analyzes ideas using three inputs:
+Game concept (core loop + hook)
+Target players (audience segment + platform)
+Player problem (pain, desire, or unmet need)
+It returns a Heat Index (1–5) that measures urgency and market pull, along with:
+Competitive analysis (comps, differentiation)
+Risks and assumptions
+Actionable next steps (fast validation tests)
+ROUTES & INFORMATION ARCHITECTURE
+/ → SEO marketing landing page
+/validate → Idea submission form
+/validations → Heat Index results
+/ideas → Saved ideas
+/docs → Developer standards & release readiness
+DESIGN OBJECTIVE
+Create a premium, conversion-focused experience inspired by Linear and modern SaaS tools.
+The aesthetic should feel:
+Professional but approachable
+Minimalist with generous spacing
+Slightly warm (not cold corporate)
+Trustworthy and product-led
+TYPOGRAPHY (MUST MATCH CASE STUDY)
+Headings (H1–H3): Space Grotesk (var(--font-display))
+Body / UI: DM Sans (var(--font-body))
+Sentence case throughout
+Fonts loaded via Google Fonts (already defined in global CSS)
+COLOR SYSTEM & TOKENS (SOURCE OF TRUTH)
+Use the existing HSL token system:
+Background: hsl(var(--background))
+Foreground: hsl(var(--foreground))
+Cards: hsl(var(--card)) + bg-gradient-card
+Primary accent: hsl(var(--primary)) + bg-gradient-primary
+Borders / inputs: hsl(var(--border)), hsl(var(--input))
+Shadows: shadow-card, shadow-glow
+Radius: var(--radius)
+❗ Do NOT hardcode hex colors. Always use tokens.
+GLOBAL VISUAL & INTERACTION RULES
+Subtle glassmorphism on cards (blur + low-opacity gradient)
+Soft shadows only (no harsh drops)
+Smooth transitions (no bounce / overshoot)
+Touch targets ≥ 44px
+Fully responsive
+Animations must be subtle and performant (animate-fade-up, animate-fade-in)
+SEO (LANDING PAGE)
+Meta title:
+GameLaunch Heat Index – validate your game idea with AI in 60 seconds
+Meta description:
+Get instant AI-powered validation for your game concept. Discover market opportunities, competitive comps, and a Heat Index (1–5) based on player problem urgency.
+Single H1:
+How hot is your game idea?
+Semantic HTML, proper heading hierarchy, alt text
+LANDING PAGE ( / )
+HERO
+H1: How hot is your game idea?
+Subheading: AI-powered validation in 60 seconds
+Primary CTA (default button): Get your heat index → → /validate
+Optional subtle glow or flame accent
+Generous vertical spacing (80–120px)
+HOW IT WORKS
+Three glass cards:
+🎮 Share your concept
+Describe the core loop, target players, and what itch the game scratches.
+🧠 AI analyzes the market
+We assess demand signals, competition, and differentiation.
+🔥 Get your heat index
+Receive a Heat Index (1–5) with insights and next steps.
+UNDERSTANDING THE HEAT INDEX
+Five levels shown as cards:
+1/5 🔥 Nice-to-have
+Mild interest, unclear hook
+2/5 🔥🔥 Worth exploring
+Some pull, needs sharper positioning
+3/5 🔥🔥🔥 Real opportunity
+Clear audience, manageable competition
+4/5 🔥🔥🔥🔥 Hot market
+Strong demand, differentiated angle
+5/5 🔥🔥🔥🔥🔥 Hair on fire
+Urgent need, underserved niche
+FINAL CTA
+H2: Ready to test your idea?
+Subheading: Get your heat index in 60 seconds — free, no signup required
+CTA: Get started free → → /validate
+FOOTER
+© 2025 maxfractal LLC
+Privacy | Terms
+APP ROUTES
+
+/validate — Idea Submission
+Fields
+Game concept (textarea)
+Target players (text + optional chips)
+Player problem (textarea)
+Interaction
+Inline validation (gentle, specific)
+Loading states:
+“Analyzing market pull…”
+“Finding competitive comps…”
+“Calculating heat index…”
+Primary CTA: Get my heat index →
+Optional: “Save this idea” (localStorage)
+
+/validations — Results
+Sections
+H1: Your heat index
+Heat Index card (1–5, gradient bar + flame icons)
+Competitive landscape
+Differentiation opportunities
+Risks & assumptions
+Next steps checklist
+CTAs:
+Validate another idea (default)
+Save results (secondary)
+
+/ideas — Saved Ideas
+List of saved ideas showing:
+Title
+Heat Index
+Timestamp
+Empty state CTA → /validate
+
+/docs — Developer Standards
+Purpose
+A developer enablement hub for building, testing, and shipping games to TV.
+Sections
+Getting started
+Input & controls
+Performance & reliability
+Compatibility matrix
+Release readiness checklist
+Telemetry & KPIs
+FAQ
+Includes:
+Severity-labeled checklists
+Copy-to-clipboard snippets
+Anchor navigation
+“Why this matters” explanations
+
+HEAT INDEX CALCULATION RUBRIC
+Dimensions & weights
+Player problem urgency — 25%
+Audience clarity & reachability — 15%
+Differentiation & hook — 20%
+Competitive pressure — 15%
+Execution feasibility — 15%
+Retention potential — 10%
+Each dimension scored 0–4 → weighted total (0–100)
+Mapping
+0–19 → 1/5 Nice-to-have
+20–39 → 2/5 Worth exploring
+40–59 → 3/5 Real opportunity
+60–79 → 4/5 Hot market
+80–100 → 5/5 Hair on fire
+Each result explains:
+Top 2 drivers
+Top 2 risks
+One recommended fast test
+
+COMPONENT & UI DISCIPLINE
+Buttons
+default: primary gradient CTA (one per section)
+secondary: supportive actions
+outline: utility / copy / docs actions
+ghost: navigation / chrome
+destructive: irreversible actions only
+Inputs & Textareas
+Glassy card background
+Subtle border
+Primary ring on focus
+Calm placeholder + helper text
+Badges
+Neutral by default
+Primary only for emphasis
+Destructive only for blockers
+
+OUTPUT EXPECTATIONS
+Generate:
+Route-level components for all routes
+Shared UI components (Nav, GlassCard, Button, Input, Badge, Checklist)
+Mock data + example Heat Index result
+Clean, readable React code (Tailwind-based)
+Styling that exactly matches the provided case-study theme
