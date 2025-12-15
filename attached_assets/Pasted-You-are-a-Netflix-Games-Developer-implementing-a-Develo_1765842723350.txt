@@ -1,0 +1,100 @@
+You are a Netflix Games Developer implementing a Developer Leaderboard module on the Game Developer Platform landing page.
+The leaderboard should appear immediately after the primary CTA button:
+“Get your Heat Index”.
+Visual & Style Requirements
+    • Follow the existing Game Developer Platform design system (typography, spacing, components, accessibility standards).
+    • Use a subtle accent color from the Netflix Games palette to help the leaderboard stand out against the background without overpowering the page.
+    • Maintain a professional, signal-driven tone—this is not consumer gamification.
+Leaderboard Behavior
+    • Display the top ranked developer ideas or submissions based on the platform’s scoring model (e.g., Heat Index, readiness, or quality signals).
+    • Each leaderboard item includes:
+        ◦ Title / short description
+        ◦ Current rank
+        ◦ Heat Index score
+        ◦ Upvote and downvote icons (thumbs or chevrons, style-guide compliant)
+Interaction Design
+    • When a user votes up or down:
+        ◦ The vote is immediately reflected in the score.
+        ◦ The leaderboard reorders dynamically if rankings change.
+        ◦ Use a subtle, performant animation (e.g., smooth vertical transition or easing) to communicate the change without distraction.
+    • Prevent rapid re-voting and ensure interactions are accessible via keyboard and screen readers.
+Motion & Feedback
+    • Animations should feel calm, intentional, and informative, aligned with Netflix UI motion principles.
+    • Include micro-feedback (icon state change, score increment/decrement) to confirm the action.
+Product Intent
+    • The leaderboard reinforces learning, quality, and momentum, not competition for its own sake.
+    • It should feel like a natural extension of the “Get your Heat Index” action—showing developers how ideas evolve once measured.
+Output
+    • Describe the component structure, interaction flow, and animation behavior clearly.
+    • Do not redesign the page—integrate within existing patterns.
+    • Prioritize clarity, performance, and scalability.
+
+
+Below is a clean React component structure for the landing page section, with a focus on: placement after the CTA, design-system compliance, vote icons, reorder animation, and accessibility. 
+LandingPage
+    • HeroSection
+        ◦ HeatIndexCTA
+            ▪ Button (label: Get your Heat Index)
+    • DeveloperLeaderboardSection ✅ placed immediately after CTA
+        ◦ SectionHeader
+            ▪ Title (“Developer Leaderboard”)
+            ▪ Subtitle (1 line: “Top ideas by Heat Index momentum”)
+            ▪ InfoTooltip (optional: “What is Heat Index?”)
+        ◦ LeaderboardCard (accent border / subtle tinted background)
+            ▪ LeaderboardControls (optional, keep minimal)
+                • SegmentedControl (e.g., “This week / All time”)
+                • Dropdown (Sort: Heat Index, Most improved, Fastest to ship)
+            ▪ LeaderboardList
+                • maps items → LeaderboardRow (animated reorder)
+                    ◦ RankBadge (e.g., #1)
+                    ◦ IdeaMeta
+                        ▪ IdeaTitle (link to idea detail)
+                        ▪ IdeaDescription (1-line clamp)
+                        ▪ IdeaChips (optional: “TV”, “Cloud”, “Build/Release”)
+                    ◦ HeatIndexPill
+                        ▪ HeatIndexValue
+                        ▪ HeatIndexDelta (+/- trend)
+                    ◦ VoteControls
+                        ▪ IconButton (Upvote)
+                        ▪ IconButton (Downvote)
+                        ▪ VoteCount (or combined score)
+                    ◦ RowStatus (optional: “Trending”, “Rising”, “New”)
+        ◦ LeaderboardFooter
+            ▪ TextLink (“View all ideas”)
+            ▪ TextLink (“Submit an idea”)
+
+Key supporting pieces
+Data + state
+    • useLeaderboardData()
+        ◦ fetches initial list (rank, score, userVote, etc.)
+        ◦ supports pagination or “view all”
+    • useVoteMutation()
+        ◦ vote(itemId, direction) with optimistic update
+        ◦ debounces / rate-limits rapid toggles
+        ◦ handles rollback on failure
+Animation (subtle reorder)
+    • AnimatedLeaderboardList
+        ◦ uses one of:
+            ▪ Framer Motion Reorder.Group + Reorder.Item (best for smooth reordering)
+            ▪ or motion.div layout with keyed rows
+        ◦ respects prefers-reduced-motion
+    • LeaderboardRow
+        ◦ layout="position" (or equivalent) for calm transitions
+        ◦ micro-feedback on vote: slight scale/fade on score change (very subtle)
+Accessibility
+    • VoteControls
+        ◦ aria-label per action: “Upvote idea: {title}”
+        ◦ keyboard support (Enter/Space)
+        ◦ clear focus rings per design system
+        ◦ announces changes via aria-live="polite" (e.g., “Upvoted. Rank now #3.”)
+
+Suggested prop interfaces (structure-level)
+    • DeveloperLeaderboardSection
+        ◦ items
+        ◦ onVote(itemId, direction)
+        ◦ variant (“compact” | “standard”) for landing page density
+        ◦ accentTone (design-token name, not raw hex)
+    • LeaderboardRow
+        ◦ item: { id, rank, title, description, heatIndex, delta, userVote }
+        ◦ onVote
+        ◦ isUpdating (disable buttons while vote in-flight)

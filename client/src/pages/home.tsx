@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowRight, Brain, Gamepad2, Flame, BarChart3, CheckCircle2 } from "lucide-react";
+import { DeveloperLeaderboard } from "@/components/leaderboard";
 import heroBg from "@assets/generated_images/abstract_warm_gradient_background_for_game_validation_platform.png";
 
 export default function Home() {
@@ -46,13 +47,16 @@ export default function Home() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8">
             <Link href="/validate">
-              <Button size="lg" className="h-14 px-8 text-lg rounded-full bg-gradient-primary hover:opacity-90 shadow-[0_0_40px_-10px_rgba(234,88,12,0.5)] transition-all hover:scale-105">
+              <Button size="lg" className="h-14 px-8 text-lg rounded-full bg-gradient-primary hover:opacity-90 shadow-[0_0_40px_-10px_rgba(234,88,12,0.5)] transition-all hover:scale-105" data-testid="button-hero-cta">
                 Get your heat index <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </Link>
           </div>
         </motion.div>
       </section>
+
+      {/* Developer Leaderboard - Immediately after CTA */}
+      <DeveloperLeaderboard />
 
       {/* How it Works */}
       <section className="py-24 relative">
@@ -107,7 +111,7 @@ export default function Home() {
             Get your heat index in 60 seconds — free, no signup required.
           </p>
           <Link href="/validate">
-            <Button size="lg" variant="outline" className="h-14 px-10 text-lg rounded-full border-white/20 bg-white/5 hover:bg-white/10 hover:border-primary/50 transition-all backdrop-blur-md">
+            <Button size="lg" variant="outline" className="h-14 px-10 text-lg rounded-full border-white/20 bg-white/5 hover:bg-white/10 hover:border-primary/50 transition-all backdrop-blur-md" data-testid="button-footer-cta">
               Get started free <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
           </Link>
@@ -140,7 +144,7 @@ function HeatLevel({ level, title, desc }: { level: number, title: string, desc:
   return (
     <div className={`p-6 rounded-xl border transition-all hover:-translate-y-1 ${
       isHigh ? "bg-primary/10 border-primary/30" : "bg-card border-white/5"
-    }`}>
+    }`} data-testid={`heat-level-${level}`}>
       <div className="flex gap-1 mb-3">
         {Array.from({ length: level }).map((_, i) => (
           <Flame key={i} className={`w-4 h-4 ${isHigh ? "text-primary fill-primary" : "text-primary/70"}`} />

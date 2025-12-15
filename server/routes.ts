@@ -2,7 +2,6 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { analyzeGameIdea } from "./ai";
-import { insertGameIdeaSchema } from "@shared/schema";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 
@@ -10,6 +9,12 @@ const validateIdeaSchema = z.object({
   concept: z.string().min(10, "Concept must be at least 10 characters"),
   targetAudience: z.string().min(5, "Target audience must be at least 5 characters"),
   problem: z.string().min(10, "Problem must be at least 10 characters"),
+});
+
+const voteSchema = z.object({
+  visitorId: z.string().min(1),
+  ideaId: z.string().min(1),
+  direction: z.enum(["up", "down"]),
 });
 
 export async function registerRoutes(
@@ -22,14 +27,12 @@ export async function registerRoutes(
     try {
       const input = validateIdeaSchema.parse(req.body);
       
-      // Call OpenAI to analyze the idea
       const result = await analyzeGameIdea(
         input.concept,
         input.targetAudience,
         input.problem
       );
       
-      // Save to database
       const gameIdea = await storage.createGameIdea({
         id: nanoid(),
         concept: input.concept,
@@ -78,6 +81,8 @@ export async function registerRoutes(
         targetAudience: idea.targetAudience,
         problem: idea.problem,
         timestamp: idea.timestamp,
+        upvotes: idea.upvotes,
+        downvotes: idea.downvotes,
         result: {
           score: idea.heatScore,
           fireCount: idea.heatScore,
@@ -110,6 +115,8 @@ export async function registerRoutes(
         targetAudience: idea.targetAudience,
         problem: idea.problem,
         timestamp: idea.timestamp,
+        upvotes: idea.upvotes,
+        downvotes: idea.downvotes,
         result: {
           score: idea.heatScore,
           fireCount: idea.heatScore,
@@ -125,6 +132,91 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching idea:", error);
       res.status(500).json({ error: "Failed to fetch idea" });
+    }
+  });
+
+  // GET /api/leaderboard - Get top ideas by score
+  app.get("/api/leaderboard", async (req, res) => {
+    try {
+      const visitorId = req.query.visitorId as string | undefined;
+      const ideas = await storage.getLeaderboardIdeas(10);
+      
+      let userVotes: Record<string, string> = {};
+      if (visitorId) {
+        const votes = await storage.getVotesByVisitor(visitorId);
+        userVotes = votes.reduce((acc, vote) => {
+          acc[vote.ideaId] = vote.direction;
+          return acc;
+        }, {} as Record<string, string>);
+      }
+      
+      res.json(ideas.map((idea, index) => ({
+        id: idea.id,
+        rank: index + 1,
+        title: idea.concept.slice(0, 80) + (idea.concept.length > 80 ? "..." : ""),
+        description: idea.problem.slice(0, 100) + (idea.problem.length > 100 ? "..." : ""),
+        heatIndex: idea.heatScore,
+        upvotes: idea.upvotes,
+        downvotes: idea.downvotes,
+        score: idea.upvotes - idea.downvotes,
+        userVote: userVotes[idea.id] || null,
+        timestamp: idea.timestamp,
+      })));
+    } catch (error) {
+      console.error("Error fetching leaderboard:", error);
+      res.status(500).json({ error: "Failed to fetch leaderboard" });
+    }
+  });
+
+  // POST /api/vote - Vote on an idea
+  app.post("/api/vote", async (req, res) => {
+    try {
+      const input = voteSchema.parse(req.body);
+      
+      const existingVote = await storage.getVote(input.visitorId, input.ideaId);
+      
+      if (existingVote) {
+        if (existingVote.direction === input.direction) {
+          // Same vote - remove it (toggle off)
+          await storage.deleteVote(existingVote.id);
+          if (input.direction === "up") {
+            await storage.decrementUpvotes(input.ideaId);
+          } else {
+            await storage.decrementDownvotes(input.ideaId);
+          }
+          return res.json({ action: "removed", direction: null });
+        } else {
+          // Different direction - switch vote
+          await storage.updateVote(existingVote.id, input.direction);
+          if (input.direction === "up") {
+            await storage.incrementUpvotes(input.ideaId);
+            await storage.decrementDownvotes(input.ideaId);
+          } else {
+            await storage.incrementDownvotes(input.ideaId);
+            await storage.decrementUpvotes(input.ideaId);
+          }
+          return res.json({ action: "switched", direction: input.direction });
+        }
+      } else {
+        // New vote
+        await storage.createVote({
+          visitorId: input.visitorId,
+          ideaId: input.ideaId,
+          direction: input.direction,
+        });
+        if (input.direction === "up") {
+          await storage.incrementUpvotes(input.ideaId);
+        } else {
+          await storage.incrementDownvotes(input.ideaId);
+        }
+        return res.json({ action: "created", direction: input.direction });
+      }
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      console.error("Vote error:", error);
+      res.status(500).json({ error: "Failed to vote" });
     }
   });
 
