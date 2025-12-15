@@ -1,16 +1,33 @@
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Link, useRoute } from "wouter";
-import { getIdeaById } from "@/lib/store";
 import { motion } from "framer-motion";
 import { Flame, ArrowRight, Share2, Copy, AlertTriangle, CheckCircle, Trophy, Target } from "lucide-react";
 import NotFound from "@/pages/not-found";
+import { useQuery } from "@tanstack/react-query";
+import { getIdea } from "@/lib/api";
 
 export default function Results() {
   const [, params] = useRoute("/validations/:id");
-  const idea = getIdeaById(params?.id || "");
+  const ideaId = params?.id || "";
+  
+  const { data: idea, isLoading, error } = useQuery({
+    queryKey: ["idea", ideaId],
+    queryFn: () => getIdea(ideaId),
+    enabled: !!ideaId,
+  });
 
-  if (!idea || !idea.result) {
+  if (isLoading) {
+    return (
+      <Layout>
+        <div className="container mx-auto px-4 pt-20 text-center">
+          <div className="text-2xl font-display">Loading...</div>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (error || !idea || !idea.result) {
     return <NotFound />;
   }
 
@@ -27,9 +44,9 @@ export default function Results() {
             </div>
             <div className="flex gap-3">
               <Link href="/validate">
-                <Button variant="outline" className="border-white/10 hover:bg-white/5">Validate another</Button>
+                <Button variant="outline" className="border-white/10 hover:bg-white/5" data-testid="button-validate-another">Validate another</Button>
               </Link>
-              <Button className="bg-white/10 hover:bg-white/20 text-white border-0"><Share2 className="w-4 h-4 mr-2"/> Share</Button>
+              <Button className="bg-white/10 hover:bg-white/20 text-white border-0" data-testid="button-share"><Share2 className="w-4 h-4 mr-2"/> Share</Button>
             </div>
           </div>
 
@@ -40,8 +57,8 @@ export default function Results() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="glass-card p-8 rounded-3xl border-t border-white/10 bg-gradient-to-b from-white/5 to-black/40 text-center relative overflow-hidden"
+                data-testid="card-heat-index"
               >
-                {/* Glow behind score */}
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-primary/20 blur-[80px] rounded-full" />
                 
                 <h3 className="text-lg font-medium text-muted-foreground mb-4 uppercase tracking-widest">Heat Index</h3>
@@ -61,8 +78,8 @@ export default function Results() {
                   ))}
                 </div>
                 
-                <div className="text-6xl font-bold font-display mb-2 text-white">{result.score}/5</div>
-                <div className="text-xl font-medium text-primary mb-6">{result.label}</div>
+                <div className="text-6xl font-bold font-display mb-2 text-white" data-testid="text-score">{result.score}/5</div>
+                <div className="text-xl font-medium text-primary mb-6" data-testid="text-label">{result.label}</div>
                 
                 <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden mb-6">
                   <motion.div 
@@ -84,7 +101,7 @@ export default function Results() {
                 </h4>
                 <ul className="space-y-3">
                   {result.drivers.map((driver, i) => (
-                    <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                    <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground" data-testid={`text-driver-${i}`}>
                       <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5" />
                       {driver}
                     </li>
@@ -104,7 +121,7 @@ export default function Results() {
                   </h4>
                   <ul className="space-y-3">
                     {result.risks.map((risk, i) => (
-                      <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                      <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground" data-testid={`text-risk-${i}`}>
                         <div className="w-1.5 h-1.5 rounded-full bg-red-500/50 mt-1.5" />
                         {risk}
                       </li>
@@ -118,7 +135,7 @@ export default function Results() {
                   </h4>
                   <ul className="space-y-3">
                     {result.competitors.map((comp, i) => (
-                      <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                      <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground" data-testid={`text-competitor-${i}`}>
                         <div className="w-1.5 h-1.5 rounded-full bg-blue-500/50 mt-1.5" />
                         {comp}
                       </li>
@@ -132,7 +149,7 @@ export default function Results() {
                  <h4 className="text-xl font-display font-bold mb-4">Differentiation Opportunities</h4>
                  <div className="grid gap-4">
                     {result.differentiation.map((diff, i) => (
-                      <div key={i} className="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/5">
+                      <div key={i} className="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/5" data-testid={`card-differentiation-${i}`}>
                          <div className="p-2 rounded-lg bg-primary/20 text-primary">
                            <SparklesIcon className="w-4 h-4" />
                          </div>
@@ -149,7 +166,7 @@ export default function Results() {
                 <h3 className="text-2xl font-display font-bold">Recommended Next Steps</h3>
                 <div className="grid gap-4">
                   {result.nextSteps.map((step, i) => (
-                    <div key={i} className="flex items-center gap-4 p-5 rounded-xl border border-white/10 bg-card hover:border-primary/50 transition-colors group cursor-pointer">
+                    <div key={i} className="flex items-center gap-4 p-5 rounded-xl border border-white/10 bg-card hover:border-primary/50 transition-colors group cursor-pointer" data-testid={`card-next-step-${i}`}>
                       <div className="h-8 w-8 rounded-full border border-white/20 flex items-center justify-center text-sm font-bold text-muted-foreground group-hover:bg-primary group-hover:border-primary group-hover:text-white transition-all">
                         {i + 1}
                       </div>

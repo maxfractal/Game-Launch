@@ -1,38 +1,47 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type User, type InsertUser, type GameIdea, type InsertGameIdea, gameIdeas, users } from "@shared/schema";
 import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  createGameIdea(idea: InsertGameIdea): Promise<GameIdea>;
+  getGameIdea(id: string): Promise<GameIdea | undefined>;
+  getAllGameIdeas(limit?: number): Promise<GameIdea[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  async createGameIdea(idea: InsertGameIdea): Promise<GameIdea> {
+    const [gameIdea] = await db.insert(gameIdeas).values(idea).returning();
+    return gameIdea;
+  }
+
+  async getGameIdea(id: string): Promise<GameIdea | undefined> {
+    const [idea] = await db.select().from(gameIdeas).where(eq(gameIdeas.id, id));
+    return idea;
+  }
+
+  async getAllGameIdeas(limit: number = 50): Promise<GameIdea[]> {
+    return await db.select().from(gameIdeas).orderBy(desc(gameIdeas.timestamp)).limit(limit);
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

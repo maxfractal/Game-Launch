@@ -1,12 +1,16 @@
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { getSavedIdeas, GameIdea } from "@/lib/store";
 import { Flame, Calendar, ArrowRight, Plus } from "lucide-react";
 import { format } from "date-fns";
+import { useQuery } from "@tanstack/react-query";
+import { getIdeas } from "@/lib/api";
 
 export default function Ideas() {
-  const ideas = getSavedIdeas();
+  const { data: ideas = [], isLoading } = useQuery({
+    queryKey: ["ideas"],
+    queryFn: getIdeas,
+  });
 
   return (
     <Layout>
@@ -14,13 +18,17 @@ export default function Ideas() {
         <div className="flex items-center justify-between mb-10">
           <h1 className="text-4xl font-display font-bold">Saved Ideas</h1>
           <Link href="/validate">
-            <Button className="bg-white/10 hover:bg-white/20 text-white border-0">
+            <Button className="bg-white/10 hover:bg-white/20 text-white border-0" data-testid="button-new-validation">
               <Plus className="w-4 h-4 mr-2" /> New Validation
             </Button>
           </Link>
         </div>
 
-        {ideas.length === 0 ? (
+        {isLoading ? (
+          <div className="glass-card p-16 rounded-3xl border border-white/10 text-center">
+            <div className="text-2xl font-display">Loading...</div>
+          </div>
+        ) : ideas.length === 0 ? (
           <div className="glass-card p-16 rounded-3xl border border-white/10 text-center flex flex-col items-center">
             <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-6">
               <Flame className="w-10 h-10 text-muted-foreground" />
@@ -39,18 +47,18 @@ export default function Ideas() {
           <div className="grid gap-4">
             {ideas.map((idea) => (
               <Link key={idea.id} href={`/validations/${idea.id}`}>
-                <div className="glass-card p-6 rounded-2xl border border-white/5 hover:border-primary/50 hover:bg-white/5 transition-all cursor-pointer group">
+                <div className="glass-card p-6 rounded-2xl border border-white/5 hover:border-primary/50 hover:bg-white/5 transition-all cursor-pointer group" data-testid={`card-idea-${idea.id}`}>
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
                         <div className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
                           (idea.result?.score || 0) >= 4 ? "bg-primary/20 text-primary" : "bg-white/10 text-muted-foreground"
-                        }`}>
+                        }`} data-testid={`text-heat-score-${idea.id}`}>
                           Heat Index: {idea.result?.score}/5
                         </div>
                         <div className="flex items-center text-xs text-muted-foreground">
                           <Calendar className="w-3 h-3 mr-1" />
-                          {format(idea.timestamp, "MMM d, yyyy")}
+                          {format(new Date(idea.timestamp), "MMM d, yyyy")}
                         </div>
                       </div>
                       <h3 className="text-xl font-bold font-display group-hover:text-primary transition-colors mb-1">

@@ -9,10 +9,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { analyzeIdea, saveIdea, GameIdea } from "@/lib/store";
-import { nanoid } from "nanoid";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, Flame, Sparkles } from "lucide-react";
+import { validateIdea } from "@/lib/api";
+import { useMutation } from "@tanstack/react-query";
 
 const formSchema = z.object({
   concept: z.string().min(10, "Describe your game loop in at least 10 characters"),
@@ -21,7 +21,6 @@ const formSchema = z.object({
 });
 
 export default function Validate() {
-  const [isLoading, setIsLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
   const [, setLocation] = useLocation();
 
@@ -34,37 +33,27 @@ export default function Validate() {
     },
   });
 
+  const mutation = useMutation({
+    mutationFn: validateIdea,
+    onSuccess: (data) => {
+      setLocation(`/validations/${data.id}`);
+    },
+  });
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    setIsLoading(true);
+    setLoadingStep(0);
     
-    // Animate loading steps
     const steps = ["Analyzing market pull...", "Finding competitive comps...", "Calculating heat index..."];
     let step = 0;
     const interval = setInterval(() => {
       step++;
       if (step < steps.length) setLoadingStep(step);
-    }, 800);
+    }, 1000);
 
     try {
-      const result = await analyzeIdea(values.concept, values.targetAudience, values.problem);
-      
-      const idea: GameIdea = {
-        id: nanoid(),
-        ...values,
-        timestamp: Date.now(),
-        result
-      };
-      
-      saveIdea(idea);
+      await mutation.mutateAsync(values);
       clearInterval(interval);
-      
-      // Artificial delay to show the last step
-      setTimeout(() => {
-        setLocation(`/validations/${idea.id}`);
-      }, 500);
     } catch (error) {
-      console.error(error);
-      setIsLoading(false);
       clearInterval(interval);
     }
   }
@@ -82,7 +71,7 @@ export default function Validate() {
         </motion.div>
 
         <div className="glass-card p-8 md:p-10 rounded-3xl border border-white/10 relative overflow-hidden">
-          {isLoading && (
+          {mutation.isPending && (
             <div className="absolute inset-0 z-50 bg-background/80 backdrop-blur-xl flex flex-col items-center justify-center">
               <motion.div 
                 animate={{ rotate: 360 }}
@@ -113,6 +102,7 @@ export default function Validate() {
                       <Textarea 
                         placeholder="e.g. A rogue-like deckbuilder where you play as a sentient vending machine..." 
                         className="bg-black/20 border-white/10 min-h-[120px] text-lg focus:border-primary/50 transition-colors resize-none"
+                        data-testid="input-concept"
                         {...field} 
                       />
                     </FormControl>
@@ -133,6 +123,7 @@ export default function Validate() {
                         <Input 
                           placeholder="e.g. Steam Deck users, Cozy gamers..." 
                           className="bg-black/20 border-white/10 h-12 text-lg focus:border-primary/50 transition-colors"
+                          data-testid="input-target"
                           {...field} 
                         />
                       </FormControl>
@@ -152,6 +143,7 @@ export default function Validate() {
                         <Input 
                           placeholder="e.g. Need for short sessions, nostalgia..." 
                           className="bg-black/20 border-white/10 h-12 text-lg focus:border-primary/50 transition-colors"
+                          data-testid="input-problem"
                           {...field} 
                         />
                       </FormControl>
@@ -166,9 +158,10 @@ export default function Validate() {
                   type="submit" 
                   size="lg" 
                   className="w-full md:w-auto h-14 px-8 text-lg rounded-full bg-gradient-primary hover:opacity-90 shadow-[0_0_20px_-5px_rgba(234,88,12,0.5)] transition-all hover:scale-105"
-                  disabled={isLoading}
+                  disabled={mutation.isPending}
+                  data-testid="button-submit"
                 >
-                  {isLoading ? "Processing..." : (
+                  {mutation.isPending ? "Processing..." : (
                     <>
                       Get my heat index <Sparkles className="ml-2 w-5 h-5" />
                     </>
