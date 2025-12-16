@@ -2,15 +2,14 @@ import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Flame, Sparkles } from "lucide-react";
+import { motion } from "framer-motion";
+import { Loader2, Sparkles, AlertCircle } from "lucide-react";
 import { validateIdea } from "@/lib/api";
 import { useMutation } from "@tanstack/react-query";
 
@@ -38,6 +37,9 @@ export default function Validate() {
     onSuccess: (data) => {
       setLocation(`/validations/${data.id}`);
     },
+    onError: (error) => {
+      console.error("Validation failed:", error);
+    },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -52,8 +54,7 @@ export default function Validate() {
 
     try {
       await mutation.mutateAsync(values);
-      clearInterval(interval);
-    } catch (error) {
+    } finally {
       clearInterval(interval);
     }
   }
@@ -86,6 +87,16 @@ export default function Validate() {
               <h3 className="text-2xl font-display font-bold animate-pulse">
                 {["Analyzing market pull...", "Finding competitive comps...", "Calculating heat index..."][loadingStep]}
               </h3>
+            </div>
+          )}
+
+          {mutation.isError && (
+            <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-red-400 mt-0.5 shrink-0" />
+              <div>
+                <p className="font-medium text-red-400">Something went wrong</p>
+                <p className="text-sm text-red-400/80">Please try again. If the problem persists, contact support.</p>
+              </div>
             </div>
           )}
 
