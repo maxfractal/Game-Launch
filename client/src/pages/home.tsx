@@ -27,12 +27,15 @@ export default function Home() {
           transition={{ duration: 0.8 }}
           className="max-w-4xl mx-auto space-y-8"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm mb-4">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-            </span>
-            <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">AI-Powered Validation</span>
+          <div className="flex flex-col items-center">
+            <GameScreenAnimation />
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm mb-4 mt-2">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+              </span>
+              <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">AI-Powered Validation</span>
+            </div>
           </div>
 
           <h1 className="text-6xl md:text-8xl font-bold font-display tracking-tighter leading-[0.9]">
@@ -136,6 +139,67 @@ function FeatureCard({ icon, title, description, delay }: { icon: React.ReactNod
       <h3 className="text-2xl font-bold font-display mb-3">{title}</h3>
       <p className="text-muted-foreground leading-relaxed">{description}</p>
     </motion.div>
+  );
+}
+
+function GameScreenAnimation() {
+  const ringCount = 4;
+  return (
+    <div className="relative w-32 h-28 mb-2 flex items-center justify-center">
+      {Array.from({ length: ringCount }).map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute rounded-full border border-primary/40"
+          initial={{ width: 20, height: 14, opacity: 0.8 }}
+          animate={{
+            width: [20, 120 + i * 20],
+            height: [14, 80 + i * 14],
+            opacity: [0.6, 0],
+            borderColor: [
+              "hsl(20.5 90.2% 48.2% / 0.6)",
+              "hsl(20.5 90.2% 48.2% / 0)",
+            ],
+          }}
+          transition={{
+            duration: 2.8,
+            repeat: Infinity,
+            delay: i * 0.7,
+            ease: "easeOut",
+          }}
+        />
+      ))}
+
+      <div className="relative z-10 w-14 h-10 rounded-md border border-primary/60 bg-black/60 backdrop-blur-sm overflow-hidden shadow-[0_0_15px_-3px_rgba(234,88,12,0.4)]">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent" />
+
+        <motion.div
+          className="absolute bottom-1 left-1/2 -translate-x-1/2 w-3 h-3 rounded-sm bg-primary/50"
+          animate={{ y: [0, -4, 0] }}
+          transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="absolute top-1.5 left-2 w-1.5 h-1.5 rounded-full bg-green-400/70"
+          animate={{ opacity: [0.4, 1, 0.4] }}
+          transition={{ duration: 0.8, repeat: Infinity }}
+        />
+        <motion.div
+          className="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-red-400/70"
+          animate={{ opacity: [1, 0.4, 1] }}
+          transition={{ duration: 1, repeat: Infinity }}
+        />
+
+        <motion.div
+          className="absolute top-[45%] left-1 w-2.5 h-[1px] bg-primary/40"
+          animate={{ scaleX: [1, 1.5, 1], opacity: [0.3, 0.7, 0.3] }}
+          transition={{ duration: 1.5, repeat: Infinity }}
+        />
+        <motion.div
+          className="absolute top-[45%] right-1 w-2.5 h-[1px] bg-primary/40"
+          animate={{ scaleX: [1.5, 1, 1.5], opacity: [0.7, 0.3, 0.7] }}
+          transition={{ duration: 1.5, repeat: Infinity }}
+        />
+      </div>
+    </div>
   );
 }
 
